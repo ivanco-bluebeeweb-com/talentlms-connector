@@ -1,0 +1,1639 @@
+{
+  "manifest_schema_version": 3,
+  "sdk_version": "5.13.1",
+  "app_id": "talentlms-connector",
+  "version": "0.1.0",
+  "name": "TalentLMS",
+  "description": "Connect your own TalentLMS portal by subdomain + API key -- manage users, courses, categories, groups, branches and enrollments, plus training overview and inactive-learner reports.",
+  "icon": "icon.svg",
+  "actions_explicit": true,
+  "system": false,
+  "capabilities": [
+    "talentlms:read",
+    "talentlms:write"
+  ],
+  "tools": [
+    {
+      "name": "connect_talentlms",
+      "description": "Connect a TalentLMS portal by saving its subdomain plus API key (Account & Settings > Integrations > API), after verifying them live against the V2 users endpoint.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "label": {
+            "default": "",
+            "description": "A friendly name for this portal, e.g. 'Acme training portal'.",
+            "title": "Label",
+            "type": "string"
+          },
+          "subdomain": {
+            "description": "TalentLMS portal subdomain, e.g. 'acme' (from acme.talentlms.com).",
+            "title": "Subdomain",
+            "type": "string"
+          },
+          "api_key": {
+            "description": "API key from Account & Settings > Integrations > API.",
+            "title": "Api Key",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subdomain",
+          "api_key"
+        ],
+        "title": "ConnectTalentlmsParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ConnectionRecord": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "subdomain": {
+                "title": "Subdomain",
+                "type": "string"
+              },
+              "masked_key": {
+                "title": "Masked Key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "subdomain",
+              "masked_key"
+            ],
+            "title": "ConnectionRecord",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connection": {
+            "$ref": "#/$defs/ConnectionRecord"
+          },
+          "verified": {
+            "title": "Verified",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "connection",
+          "verified"
+        ],
+        "title": "ConnectTalentlmsResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_connections",
+      "description": "List the connected TalentLMS portals — label, subdomain and masked API key; the key itself is never shown.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "$defs": {
+          "ConnectionRecord": {
+            "properties": {
+              "id": {
+                "title": "Id",
+                "type": "string"
+              },
+              "label": {
+                "title": "Label",
+                "type": "string"
+              },
+              "subdomain": {
+                "title": "Subdomain",
+                "type": "string"
+              },
+              "masked_key": {
+                "title": "Masked Key",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "label",
+              "subdomain",
+              "masked_key"
+            ],
+            "title": "ConnectionRecord",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "connections": {
+            "items": {
+              "$ref": "#/$defs/ConnectionRecord"
+            },
+            "title": "Connections",
+            "type": "array"
+          }
+        },
+        "required": [
+          "connections"
+        ],
+        "title": "ConnectionList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "disconnect_talentlms",
+      "description": "Disconnect a TalentLMS portal: deletes the saved subdomain/API key. Nothing in TalentLMS itself is changed.",
+      "action_type": "destructive",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "message"
+        ],
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_users",
+      "description": "List users in the connected TalentLMS portal, with limit/offset pagination and an optional name/email filter.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max users to return (1-500).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many users (pagination).",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional name/email fragment filter.",
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "title": "ListUsersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "users": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Users",
+            "type": "array"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Total"
+          }
+        },
+        "required": [
+          "users"
+        ],
+        "title": "UserList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_user",
+      "description": "Read one TalentLMS user in full by id.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id.",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "GetUserParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "user": {
+            "additionalProperties": true,
+            "title": "User",
+            "type": "object"
+          }
+        },
+        "required": [
+          "user"
+        ],
+        "title": "UserDetail",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "create_user",
+      "description": "Create a new TalentLMS user with email, name, login and an initial password.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "email": {
+            "description": "User's email address.",
+            "title": "Email",
+            "type": "string"
+          },
+          "first_name": {
+            "description": "User's first name.",
+            "title": "First Name",
+            "type": "string"
+          },
+          "last_name": {
+            "description": "User's last name.",
+            "title": "Last Name",
+            "type": "string"
+          },
+          "login": {
+            "description": "User's login name.",
+            "title": "Login",
+            "type": "string"
+          },
+          "password": {
+            "description": "Initial password.",
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "first_name",
+          "last_name",
+          "login",
+          "password"
+        ],
+        "title": "CreateUserParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "user": {
+            "additionalProperties": true,
+            "title": "User",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "user"
+        ],
+        "title": "UserWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "update_user",
+      "description": "Update selected fields of an existing TalentLMS user (PATCH). Only the fields in fields_json change.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id to update.",
+            "title": "User Id",
+            "type": "string"
+          },
+          "fields_json": {
+            "description": "JSON object of exact TalentLMS fields to change; only given fields change.",
+            "title": "Fields Json",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "fields_json"
+        ],
+        "title": "UpdateUserParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "user": {
+            "additionalProperties": true,
+            "title": "User",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "user"
+        ],
+        "title": "UserWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "delete_user",
+      "description": "Permanently delete a TalentLMS user by id. Cannot be undone.",
+      "action_type": "destructive",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id to delete.",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "DeleteUserParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "deleted": {
+            "title": "Deleted",
+            "type": "boolean"
+          },
+          "message": {
+            "title": "Message",
+            "type": "string"
+          }
+        },
+        "required": [
+          "deleted",
+          "message"
+        ],
+        "title": "DeleteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_courses",
+      "description": "List courses in the connected TalentLMS portal, with limit/offset pagination.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max courses to return (1-500).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many courses (pagination).",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          }
+        },
+        "title": "ListCoursesParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "courses": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Courses",
+            "type": "array"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Total"
+          }
+        },
+        "required": [
+          "courses"
+        ],
+        "title": "CourseList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_course",
+      "description": "Read one TalentLMS course in full by id (including its content structure where the API exposes it).",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "course_id": {
+            "description": "TalentLMS course id.",
+            "title": "Course Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "course_id"
+        ],
+        "title": "GetCourseParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "course": {
+            "additionalProperties": true,
+            "title": "Course",
+            "type": "object"
+          }
+        },
+        "required": [
+          "course"
+        ],
+        "title": "CourseDetail",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "create_course",
+      "description": "Create a new TalentLMS course with a name, optional description and optional category.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Course name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "Optional course description.",
+            "title": "Description",
+            "type": "string"
+          },
+          "category_id": {
+            "default": "",
+            "description": "Optional category id to file the course under.",
+            "title": "Category Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CreateCourseParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "course": {
+            "additionalProperties": true,
+            "title": "Course",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "course"
+        ],
+        "title": "CourseWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_categories",
+      "description": "List course categories configured in the connected TalentLMS portal.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max users to return (1-500).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many users (pagination).",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional name/email fragment filter.",
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "title": "ListUsersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "categories": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Categories",
+            "type": "array"
+          }
+        },
+        "required": [
+          "categories"
+        ],
+        "title": "CategoryList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "create_category",
+      "description": "Create a new course category in the connected TalentLMS portal, optionally nested under a parent.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Category name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "parent_category_id": {
+            "default": "",
+            "description": "Optional parent category id.",
+            "title": "Parent Category Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CreateCategoryParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "category": {
+            "additionalProperties": true,
+            "title": "Category",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "category"
+        ],
+        "title": "CategoryWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_groups",
+      "description": "List groups in the connected TalentLMS portal, with limit/offset pagination.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max users to return (1-500).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many users (pagination).",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional name/email fragment filter.",
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "title": "ListUsersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "groups": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Groups",
+            "type": "array"
+          }
+        },
+        "required": [
+          "groups"
+        ],
+        "title": "GroupList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_group",
+      "description": "Read one TalentLMS group in full by id.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "group_id": {
+            "description": "TalentLMS group id.",
+            "title": "Group Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_id"
+        ],
+        "title": "GroupIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "group": {
+            "additionalProperties": true,
+            "title": "Group",
+            "type": "object"
+          }
+        },
+        "required": [
+          "group"
+        ],
+        "title": "GroupDetail",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "create_group",
+      "description": "Create a new TalentLMS group by name (with an optional description).",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Group name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "Optional group description.",
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CreateGroupParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "group": {
+            "additionalProperties": true,
+            "title": "Group",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "group"
+        ],
+        "title": "GroupWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "add_user_to_group",
+      "description": "Add an existing user to an existing TalentLMS group.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "group_id": {
+            "description": "TalentLMS group id.",
+            "title": "Group Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id to add.",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "group_id",
+          "user_id"
+        ],
+        "title": "AddUserToGroupParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "group": {
+            "additionalProperties": true,
+            "title": "Group",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "group"
+        ],
+        "title": "GroupWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_branches",
+      "description": "List branches in the connected TalentLMS portal, with limit/offset pagination.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "Max users to return (1-500).",
+            "maximum": 500,
+            "minimum": 1,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "offset": {
+            "default": 0,
+            "description": "Skip this many users (pagination).",
+            "minimum": 0,
+            "title": "Offset",
+            "type": "integer"
+          },
+          "query": {
+            "default": "",
+            "description": "Optional name/email fragment filter.",
+            "title": "Query",
+            "type": "string"
+          }
+        },
+        "title": "ListUsersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "branches": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Branches",
+            "type": "array"
+          }
+        },
+        "required": [
+          "branches"
+        ],
+        "title": "BranchList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_branch",
+      "description": "Read one TalentLMS branch in full by id.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "branch_id": {
+            "description": "TalentLMS branch id.",
+            "title": "Branch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch_id"
+        ],
+        "title": "BranchIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "branch": {
+            "additionalProperties": true,
+            "title": "Branch",
+            "type": "object"
+          }
+        },
+        "required": [
+          "branch"
+        ],
+        "title": "BranchDetail",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "create_branch",
+      "description": "Create a new TalentLMS branch by name.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "name": {
+            "description": "Branch name.",
+            "title": "Name",
+            "type": "string"
+          },
+          "description": {
+            "default": "",
+            "description": "Optional branch description.",
+            "title": "Description",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "CreateBranchParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "branch": {
+            "additionalProperties": true,
+            "title": "Branch",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "branch"
+        ],
+        "title": "BranchWriteResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_branch_users",
+      "description": "List the users belonging to one TalentLMS branch.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "branch_id": {
+            "description": "TalentLMS branch id.",
+            "title": "Branch Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "branch_id"
+        ],
+        "title": "BranchIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "users": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Users",
+            "type": "array"
+          },
+          "total": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Total"
+          }
+        },
+        "required": [
+          "users"
+        ],
+        "title": "UserList",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "enroll_user_in_course",
+      "description": "Enroll an existing TalentLMS user into an existing course.",
+      "action_type": "write",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id to enroll.",
+            "title": "User Id",
+            "type": "string"
+          },
+          "course_id": {
+            "description": "TalentLMS course id to enroll into.",
+            "title": "Course Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "course_id"
+        ],
+        "title": "EnrollUserParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "ok": {
+            "title": "Ok",
+            "type": "boolean"
+          },
+          "enrollment": {
+            "additionalProperties": true,
+            "title": "Enrollment",
+            "type": "object"
+          }
+        },
+        "required": [
+          "ok",
+          "enrollment"
+        ],
+        "title": "EnrollmentResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "list_user_courses",
+      "description": "List the courses a TalentLMS user is enrolled in, with their progress/completion state.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id whose courses/progress to list.",
+            "title": "User Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id"
+        ],
+        "title": "UserCoursesParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "courses": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Courses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "courses"
+        ],
+        "title": "UserCoursesResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_user_progress",
+      "description": "Read one user's completion/progress detail for one specific course.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "user_id": {
+            "description": "TalentLMS user id.",
+            "title": "User Id",
+            "type": "string"
+          },
+          "course_id": {
+            "description": "TalentLMS course id.",
+            "title": "Course Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "user_id",
+          "course_id"
+        ],
+        "title": "UserProgressParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "progress": {
+            "additionalProperties": true,
+            "title": "Progress",
+            "type": "object"
+          }
+        },
+        "required": [
+          "progress"
+        ],
+        "title": "UserProgressResult",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_training_overview_report",
+      "description": "Value-add report: one-glance TalentLMS training snapshot -- users, courses, groups, branches and categories counts plus enrollment/completion aggregates, in a single call.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          }
+        },
+        "title": "ConnectionIdParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "subdomain": {
+            "title": "Subdomain",
+            "type": "string"
+          },
+          "users": {
+            "title": "Users",
+            "type": "integer"
+          },
+          "courses": {
+            "title": "Courses",
+            "type": "integer"
+          },
+          "groups": {
+            "title": "Groups",
+            "type": "integer"
+          },
+          "branches": {
+            "title": "Branches",
+            "type": "integer"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "label",
+          "subdomain",
+          "users",
+          "courses",
+          "groups",
+          "branches"
+        ],
+        "title": "TrainingOverviewReport",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    },
+    {
+      "name": "get_inactive_learners_report",
+      "description": "Value-add report: scan users and flag every learner whose last-activity timestamp is older than the given number of days (default 30) -- the re-engagement list.",
+      "action_type": "read",
+      "chain_callable": true,
+      "effects": [],
+      "id_projection": "",
+      "params_schema": {
+        "properties": {
+          "connection_id": {
+            "default": "",
+            "description": "Saved connection id; empty uses the most recent connection.",
+            "title": "Connection Id",
+            "type": "string"
+          },
+          "days": {
+            "default": 30,
+            "description": "Flag learners with no activity for at least this many days.",
+            "maximum": 365,
+            "minimum": 1,
+            "title": "Days",
+            "type": "integer"
+          }
+        },
+        "title": "InactiveLearnersParams",
+        "type": "object"
+      },
+      "return_schema": {
+        "properties": {
+          "days_threshold": {
+            "title": "Days Threshold",
+            "type": "integer"
+          },
+          "inactive_count": {
+            "title": "Inactive Count",
+            "type": "integer"
+          },
+          "learners": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "title": "Learners",
+            "type": "array"
+          },
+          "notes": {
+            "default": [],
+            "items": {
+              "type": "string"
+            },
+            "title": "Notes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "days_threshold",
+          "inactive_count",
+          "learners"
+        ],
+        "title": "InactiveLearnersReport",
+        "type": "object"
+      },
+      "event": "",
+      "background": false,
+      "long_running": false,
+      "scopes": [],
+      "owner_chat_tool": "talentlms"
+    }
+  ],
+  "signals": [],
+  "schedules": [],
+  "required_scopes": [],
+  "icon_size_bytes": 760,
+  "lifecycle": {
+    "health_check": {
+      "interval_sec": 60
+    }
+  },
+  "secrets": [
+    {
+      "name": "talentlms_connections",
+      "description": "JSON array of saved TalentLMS connections (label + subdomain + API key).",
+      "required": false,
+      "write_mode": "extension",
+      "max_bytes": 65536,
+      "scope": "user",
+      "rotation_hint_days": 365
+    }
+  ],
+  "panels": [
+    {
+      "panel_id": "secrets",
+      "slot": "right",
+      "title": "Secrets",
+      "tree": {},
+      "icon": "KeyRound",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "talentlms_connect",
+      "slot": "left",
+      "title": "TalentLMS",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "talentlms_settings",
+      "slot": "center",
+      "title": "TalentLMS settings",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    },
+    {
+      "panel_id": "talentlms_secrets",
+      "slot": "right",
+      "title": "TalentLMS secrets",
+      "tree": {},
+      "icon": "",
+      "refresh": "manual",
+      "center_overlay": false
+    }
+  ]
+}
