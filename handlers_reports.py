@@ -54,7 +54,7 @@ async def get_training_overview_report(ctx, params: ConnectionIdParams) -> Actio
         subdomain=conn.get("subdomain", ""),
         counts=counts,
         notes=notes,
-    ))
+    ), summary="Training overview report retrieved.")
 
 
 @chat.function(
@@ -98,4 +98,4 @@ async def get_inactive_learners_report(ctx, params: InactiveLearnersParams) -> A
     inactive.sort(key=lambda x: x.get("last_activity_ts", 0))
     return ActionResult.success(InactiveLearnersReport(
         days=params.days, inactive_count=len(inactive), learners=inactive, notes=notes,
-    ))
+    ), summary="Inactive learners report retrieved.")

@@ -35,7 +35,7 @@ async def list_groups(ctx, params: ListUsersParams) -> ActionResult:
         data = await tc.request(conn, "GET", "/groups", params={"limit": params.limit, "offset": params.offset})
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(GroupList(groups=_as_list(data, "groups"), total=data.get("total") if isinstance(data, dict) else None))
+    return ActionResult.success(GroupList(groups=_as_list(data, "groups"), total=data.get("total") if isinstance(data, dict) else None), summary="Groups listed.")
 
 
 @chat.function(
@@ -51,7 +51,7 @@ async def get_group(ctx, params: GroupIdParams) -> ActionResult:
         data = await tc.request(conn, "GET", f"/groups/{params.group_id}")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(GroupDetail(group=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(GroupDetail(group=data if isinstance(data, dict) else {"raw": data}), summary="Group retrieved.")
 
 
 @chat.function(
@@ -70,7 +70,7 @@ async def create_group(ctx, params: CreateGroupParams) -> ActionResult:
         data = await tc.request(conn, "POST", "/groups", body=body)
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(GroupWriteResult(ok=True, group=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(GroupWriteResult(ok=True, group=data if isinstance(data, dict) else {"raw": data}), summary="Group created.")
 
 
 @chat.function(
@@ -86,7 +86,7 @@ async def add_user_to_group(ctx, params: AddUserToGroupParams) -> ActionResult:
         data = await tc.request(conn, "POST", f"/groups/{params.group_id}/users", body={"user_id": params.user_id})
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(GroupWriteResult(ok=True, group=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(GroupWriteResult(ok=True, group=data if isinstance(data, dict) else {"raw": data}), summary="User to group created.")
 
 
 @chat.function(
@@ -102,7 +102,7 @@ async def list_branches(ctx, params: ListUsersParams) -> ActionResult:
         data = await tc.request(conn, "GET", "/branches", params={"limit": params.limit, "offset": params.offset})
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(BranchList(branches=_as_list(data, "branches"), total=data.get("total") if isinstance(data, dict) else None))
+    return ActionResult.success(BranchList(branches=_as_list(data, "branches"), total=data.get("total") if isinstance(data, dict) else None), summary="Branches listed.")
 
 
 @chat.function(
@@ -118,7 +118,7 @@ async def get_branch(ctx, params: BranchIdParams) -> ActionResult:
         data = await tc.request(conn, "GET", f"/branches/{params.branch_id}")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(BranchDetail(branch=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(BranchDetail(branch=data if isinstance(data, dict) else {"raw": data}), summary="Branch retrieved.")
 
 
 @chat.function(
@@ -134,7 +134,7 @@ async def create_branch(ctx, params: CreateBranchParams) -> ActionResult:
         data = await tc.request(conn, "POST", "/branches", body={"name": params.name})
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(BranchWriteResult(ok=True, branch=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(BranchWriteResult(ok=True, branch=data if isinstance(data, dict) else {"raw": data}), summary="Branch created.")
 
 
 @chat.function(
@@ -150,4 +150,4 @@ async def list_branch_users(ctx, params: BranchIdParams) -> ActionResult:
         data = await tc.request(conn, "GET", f"/branches/{params.branch_id}/users")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(UserList(users=_as_list(data, "users"), total=data.get("total") if isinstance(data, dict) else None))
+    return ActionResult.success(UserList(users=_as_list(data, "users"), total=data.get("total") if isinstance(data, dict) else None), summary="Branch users listed.")

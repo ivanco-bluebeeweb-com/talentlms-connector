@@ -31,7 +31,7 @@ async def enroll_user_in_course(ctx, params: EnrollUserParams) -> ActionResult:
         return ActionResult.error(exc.code, exc.message)
     return ActionResult.success(EnrollmentResult(
         ok=True, enrollment=data if isinstance(data, dict) else {"raw": data},
-    ))
+    ), summary="Enroll user in course done.")
 
 
 @chat.function(
@@ -52,7 +52,7 @@ async def list_user_courses(ctx, params: UserCoursesParams) -> ActionResult:
         courses = courses if isinstance(courses, list) else []
     else:
         courses = data if isinstance(data, list) else []
-    return ActionResult.success(UserCoursesResult(user_id=params.user_id, courses=courses))
+    return ActionResult.success(UserCoursesResult(user_id=params.user_id, courses=courses), summary="User courses listed.")
 
 
 @chat.function(
@@ -75,4 +75,4 @@ async def get_user_progress(ctx, params: UserProgressParams) -> ActionResult:
     return ActionResult.success(UserProgressResult(
         user_id=params.user_id, course_id=params.course_id,
         progress=progress, completed=completed,
-    ))
+    ), summary="User progress retrieved.")

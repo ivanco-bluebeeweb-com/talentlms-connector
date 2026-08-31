@@ -39,7 +39,7 @@ async def list_users(ctx, params: ListUsersParams) -> ActionResult:
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
     users, total = _as_list(data)
-    return ActionResult.success(UserList(users=users, total=total))
+    return ActionResult.success(UserList(users=users, total=total), summary="Users listed.")
 
 
 @chat.function(
@@ -55,7 +55,7 @@ async def get_user(ctx, params: GetUserParams) -> ActionResult:
         data = await tc.request(conn, "GET", f"/users/{params.user_id}")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(UserDetail(user=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(UserDetail(user=data if isinstance(data, dict) else {"raw": data}), summary="User retrieved.")
 
 
 @chat.function(
@@ -76,7 +76,7 @@ async def create_user(ctx, params: CreateUserParams) -> ActionResult:
         data = await tc.request(conn, "POST", "/users", body=body)
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(UserWriteResult(ok=True, user=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(UserWriteResult(ok=True, user=data if isinstance(data, dict) else {"raw": data}), summary="User created.")
 
 
 @chat.function(
@@ -98,7 +98,7 @@ async def update_user(ctx, params: UpdateUserParams) -> ActionResult:
         data = await tc.request(conn, "PATCH", f"/users/{params.user_id}", body=fields)
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(UserWriteResult(ok=True, user=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(UserWriteResult(ok=True, user=data if isinstance(data, dict) else {"raw": data}), summary="User updated.")
 
 
 @chat.function(
@@ -114,4 +114,4 @@ async def delete_user(ctx, params: DeleteUserParams) -> ActionResult:
         await tc.request(conn, "DELETE", f"/users/{params.user_id}")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(DeleteResult(deleted=True, message=f"User {params.user_id} deleted."))
+    return ActionResult.success(DeleteResult(deleted=True, message=f"User {params.user_id} deleted."), summary="User deleted.")

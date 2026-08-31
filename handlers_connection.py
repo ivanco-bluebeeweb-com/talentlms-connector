@@ -86,7 +86,7 @@ async def connect_talentlms(ctx, params: ConnectTalentlmsParams) -> ActionResult
             subdomain=sub, masked_key=_mask(key),
         ),
         verified=True,
-    ))
+    ), summary="Talentlms connected.")
 
 
 @chat.function(
@@ -102,7 +102,7 @@ async def list_connections(ctx, params: ConnectionIdParams) -> ActionResult:
             masked_key=_mask(c.get("api_key", "")),
         )
         for c in conns
-    ]))
+    ]), summary="Connections listed.")
 
 
 @chat.function(
@@ -117,4 +117,4 @@ async def disconnect_talentlms(ctx, params: ConnectionIdParams) -> ActionResult:
     if len(remaining) == len(conns):
         return ActionResult.error(tc.TL_NOT_FOUND, f"No saved connection with id '{target}'.")
     await _save_connections(ctx, remaining)
-    return ActionResult.success(DeleteResult(deleted=True, message="Connection removed from Imperal."))
+    return ActionResult.success(DeleteResult(deleted=True, message="Connection removed from Imperal."), summary="Talentlms disconnected.")

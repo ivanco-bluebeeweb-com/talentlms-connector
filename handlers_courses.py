@@ -35,7 +35,7 @@ async def list_courses(ctx, params: ListCoursesParams) -> ActionResult:
         return ActionResult.error(exc.code, exc.message)
     courses = _as_list(data, "courses")
     total = data.get("total") if isinstance(data, dict) else None
-    return ActionResult.success(CourseList(courses=courses, total=total))
+    return ActionResult.success(CourseList(courses=courses, total=total), summary="Courses listed.")
 
 
 @chat.function(
@@ -51,7 +51,7 @@ async def get_course(ctx, params: GetCourseParams) -> ActionResult:
         data = await tc.request(conn, "GET", f"/courses/{params.course_id}")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(CourseDetail(course=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(CourseDetail(course=data if isinstance(data, dict) else {"raw": data}), summary="Course retrieved.")
 
 
 @chat.function(
@@ -72,7 +72,7 @@ async def create_course(ctx, params: CreateCourseParams) -> ActionResult:
         data = await tc.request(conn, "POST", "/courses", body=body)
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(CourseWriteResult(ok=True, course=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(CourseWriteResult(ok=True, course=data if isinstance(data, dict) else {"raw": data}), summary="Course created.")
 
 
 @chat.function(
@@ -88,7 +88,7 @@ async def list_categories(ctx, params: ListUsersParams) -> ActionResult:
         data = await tc.request(conn, "GET", "/categories")
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(CategoryList(categories=_as_list(data, "categories")))
+    return ActionResult.success(CategoryList(categories=_as_list(data, "categories")), summary="Categories listed.")
 
 
 @chat.function(
@@ -107,4 +107,4 @@ async def create_category(ctx, params: CreateCategoryParams) -> ActionResult:
         data = await tc.request(conn, "POST", "/categories", body=body)
     except tc.TalentLMSError as exc:
         return ActionResult.error(exc.code, exc.message)
-    return ActionResult.success(CategoryWriteResult(ok=True, category=data if isinstance(data, dict) else {"raw": data}))
+    return ActionResult.success(CategoryWriteResult(ok=True, category=data if isinstance(data, dict) else {"raw": data}), summary="Category created.")
