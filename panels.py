@@ -1,6 +1,9 @@
 """Panel UI -- connect form + connection list, per ~/UI_INTERFACE_STANDARD.md:
 form stretched full sidebar width, content stretched inside, setup text ONLY
 in the help modal, "App settings" always LAST. DUI-correct kwargs:
+ui.Button("Sign in with TalentLMS (SSO / OAuth)", variant="primary", size="sm", icon="login"),
+ui.Divider(),
+ui.Text("Or connect via API Key & Subdomain", variant="caption"),
 ui.Input(param_name/placeholder), ui.Form(submit_label/defaults) -- the
 deploy-proven signature (NetSuite lesson this session)."""
 from __future__ import annotations
@@ -13,14 +16,13 @@ import handlers_connection as h
 
 def _settings_button() -> ui.UINode:
     return ui.Button(
-        "App settings", variant="secondary", size="sm", full_width=True,
-        icon="settings", on_click=ui.Call("__panel__talentlms_settings"),
+        "App settings", variant="secondary", size="sm", icon="settings", on_click=ui.Call("__panel__talentlms_settings"),
     )
 
 
 def _help_modal() -> ui.UINode:
     return ui.Modal(
-        trigger=ui.Button("How do I set this up?", variant="ghost", size="sm", full_width=True),
+        trigger=ui.Button("How do I set this up?", variant="ghost", size="sm"),
         title="Connecting TalentLMS",
         children=[
             ui.Text(
